@@ -1,0 +1,262 @@
+{
+  "dataset": {
+    "name": "South German Credit",
+    "source": "UCI Machine Learning Repository",
+    "uci_id": 573,
+    "page": "https://archive.ics.uci.edu/dataset/573/south+german+credit",
+    "doi": "https://doi.org/10.24432/C5QG88",
+    "rows": 1000,
+    "columns": 23
+  },
+  "cleaning": {
+    "starting_rows": 1000,
+    "duplicate_rows_removed": 0,
+    "missing_cells_before_cleaning": 0,
+    "invalid_rows_removed": 0,
+    "final_rows": 1000,
+    "missing_cells_after_cleaning": 0
+  },
+  "preprocessing": [
+    "Feature engineering (amount_per_month and age_group)",
+    "Standard scaling for numeric variables",
+    "One-hot encoding for categorical variables"
+  ],
+  "class_counts": {
+    "0": 700,
+    "1": 300
+  },
+  "descriptive_statistics": {
+    "mean": {
+      "status": 2.58,
+      "duration": 20.9,
+      "credit_history": 2.54,
+      "purpose": 2.83,
+      "amount": 3271.25,
+      "savings": 2.1,
+      "employment_duration": 3.38,
+      "installment_rate": 2.97,
+      "personal_status_sex": 2.68,
+      "other_debtors": 1.14,
+      "present_residence": 2.84,
+      "property": 2.36,
+      "age": 35.54,
+      "other_installment_plans": 2.68,
+      "housing": 1.93,
+      "number_credits": 1.41,
+      "job": 2.9,
+      "people_liable": 1.84,
+      "telephone": 1.4,
+      "foreign_worker": 1.96,
+      "credit_risk": 0.3,
+      "amount_per_month": 167.69
+    },
+    "median": {
+      "status": 2.0,
+      "duration": 18.0,
+      "credit_history": 2.0,
+      "purpose": 2.0,
+      "amount": 2319.5,
+      "savings": 1.0,
+      "employment_duration": 3.0,
+      "installment_rate": 3.0,
+      "personal_status_sex": 3.0,
+      "other_debtors": 1.0,
+      "present_residence": 3.0,
+      "property": 2.0,
+      "age": 33.0,
+      "other_installment_plans": 3.0,
+      "housing": 2.0,
+      "number_credits": 1.0,
+      "job": 3.0,
+      "people_liable": 2.0,
+      "telephone": 1.0,
+      "foreign_worker": 2.0,
+      "credit_risk": 0.0,
+      "amount_per_month": 130.33
+    },
+    "std": {
+      "status": 1.26,
+      "duration": 12.06,
+      "credit_history": 1.08,
+      "purpose": 2.74,
+      "amount": 2822.75,
+      "savings": 1.58,
+      "employment_duration": 1.21,
+      "installment_rate": 1.12,
+      "personal_status_sex": 0.71,
+      "other_debtors": 0.48,
+      "present_residence": 1.1,
+      "property": 1.05,
+      "age": 11.35,
+      "other_installment_plans": 0.71,
+      "housing": 0.53,
+      "number_credits": 0.58,
+      "job": 0.65,
+      "people_liable": 0.36,
+      "telephone": 0.49,
+      "foreign_worker": 0.19,
+      "credit_risk": 0.46,
+      "amount_per_month": 153.49
+    }
+  },
+  "correlations": {
+    "duration": {
+      "duration": 1.0,
+      "amount": 0.625,
+      "installment_rate": 0.075,
+      "age": -0.038,
+      "number_credits": -0.011,
+      "amount_per_month": -0.126,
+      "credit_risk": 0.215
+    },
+    "amount": {
+      "duration": 0.625,
+      "amount": 1.0,
+      "installment_rate": -0.271,
+      "age": 0.032,
+      "number_credits": 0.021,
+      "amount_per_month": 0.522,
+      "credit_risk": 0.155
+    },
+    "installment_rate": {
+      "duration": 0.075,
+      "amount": -0.271,
+      "installment_rate": 1.0,
+      "age": 0.057,
+      "number_credits": 0.022,
+      "amount_per_month": -0.396,
+      "credit_risk": 0.072
+    },
+    "age": {
+      "duration": -0.038,
+      "amount": 0.032,
+      "installment_rate": 0.057,
+      "age": 1.0,
+      "number_credits": 0.151,
+      "amount_per_month": 0.101,
+      "credit_risk": -0.091
+    },
+    "number_credits": {
+      "duration": -0.011,
+      "amount": 0.021,
+      "installment_rate": 0.022,
+      "age": 0.151,
+      "number_credits": 1.0,
+      "amount_per_month": -0.004,
+      "credit_risk": -0.046
+    },
+    "amount_per_month": {
+      "duration": -0.126,
+      "amount": 0.522,
+      "installment_rate": -0.396,
+      "age": 0.101,
+      "number_credits": -0.004,
+      "amount_per_month": 1.0,
+      "credit_risk": 0.019
+    },
+    "credit_risk": {
+      "duration": 0.215,
+      "amount": 0.155,
+      "installment_rate": 0.072,
+      "age": -0.091,
+      "number_credits": -0.046,
+      "amount_per_month": 0.019,
+      "credit_risk": 1.0
+    }
+  },
+  "models": {
+    "train_rows": 750,
+    "test_rows": 250,
+    "logistic_regression": {
+      "accuracy": 0.708,
+      "precision": 0.5098,
+      "recall": 0.6933,
+      "f1": 0.5876,
+      "confusion_matrix": [
+        [
+          125,
+          50
+        ],
+        [
+          23,
+          52
+        ]
+      ],
+      "classification_report": "              precision    recall  f1-score   support\n\n   Good risk       0.84      0.71      0.77       175\n    Bad risk       0.51      0.69      0.59        75\n\n    accuracy                           0.71       250\n   macro avg       0.68      0.70      0.68       250\nweighted avg       0.74      0.71      0.72       250\n"
+    },
+    "random_forest": {
+      "accuracy": 0.752,
+      "precision": 0.5867,
+      "recall": 0.5867,
+      "f1": 0.5867,
+      "confusion_matrix": [
+        [
+          144,
+          31
+        ],
+        [
+          31,
+          44
+        ]
+      ],
+      "classification_report": "              precision    recall  f1-score   support\n\n   Good risk       0.82      0.82      0.82       175\n    Bad risk       0.59      0.59      0.59        75\n\n    accuracy                           0.75       250\n   macro avg       0.70      0.70      0.70       250\nweighted avg       0.75      0.75      0.75       250\n"
+    },
+    "top_features": [
+      {
+        "feature": "numeric__amount",
+        "importance": 0.0805
+      },
+      {
+        "feature": "numeric__amount_per_month",
+        "importance": 0.0792
+      },
+      {
+        "feature": "categorical__status_4",
+        "importance": 0.0704
+      },
+      {
+        "feature": "numeric__duration",
+        "importance": 0.0683
+      },
+      {
+        "feature": "numeric__age",
+        "importance": 0.0603
+      },
+      {
+        "feature": "numeric__employment_duration",
+        "importance": 0.037
+      },
+      {
+        "feature": "categorical__status_1",
+        "importance": 0.0332
+      },
+      {
+        "feature": "numeric__present_residence",
+        "importance": 0.0302
+      },
+      {
+        "feature": "numeric__installment_rate",
+        "importance": 0.0296
+      },
+      {
+        "feature": "categorical__credit_history_4",
+        "importance": 0.0249
+      },
+      {
+        "feature": "categorical__savings_1",
+        "importance": 0.0215
+      },
+      {
+        "feature": "categorical__status_2",
+        "importance": 0.017
+      }
+    ]
+  },
+  "visualizations": [
+    "amount_histogram.png",
+    "duration_boxplot.png",
+    "correlation_heatmap.png",
+    "class_balance.png",
+    "feature_importance.png"
+  ]
+}

@@ -1,4 +1,4 @@
-# Personal Finance & Budget Dashboard + Data Science Midterm
+# Personal Finance & Budget Dashboard + Data Science Final
 
 This package preserves the original Flask budget application and expands it to satisfy the Lesson 7 midterm rubric for Lessons 05–07.
 

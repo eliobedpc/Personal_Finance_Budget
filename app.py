@@ -8,6 +8,15 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill
 import requests
 
+from finance_logic import (
+    calculate_health_score,
+    compare_latest_months,
+    latest_month_scope,
+    monthly_trends,
+    savings_projection,
+)
+from insights import generate_personalized_insights
+
 app = Flask(__name__)
 BASE_DIR = Path(__file__).resolve().parent
 app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
@@ -434,6 +443,101 @@ def convert_currency():
         })
     except (requests.RequestException, KeyError, TypeError, ValueError):
         return jsonify({"error": "Currency conversion is temporarily unavailable."}), 503
+
+
+@app.route("/api/financial-health", methods=["POST"])
+def financial_health():
+    """Return the rule-based financial health score for Stefan's UI."""
+    try:
+        transactions, budget, savings_goal, savings_saved = validate_request(request.get_json(silent=True))
+        scope = latest_month_scope(transactions)
+        summary = calculate_summary(scope["transactions"], budget)
+        health = calculate_health_score(summary, savings_goal, savings_saved)
+        health["period"] = scope["period"]
+        health["used_latest_month"] = scope["used_latest_month"]
+        return jsonify(health)
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+
+
+@app.route("/api/monthly-analysis", methods=["POST"])
+def monthly_analysis():
+    """Return month-by-month trends and the latest month-over-month comparison."""
+    try:
+        transactions, _, _, _ = validate_request(request.get_json(silent=True))
+        return jsonify({
+            "trends": monthly_trends(transactions),
+            "comparison": compare_latest_months(transactions),
+        })
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+
+
+@app.route("/api/savings-projection", methods=["POST"])
+def api_savings_projection():
+    """Return a simple savings-goal projection and optional what-if scenario."""
+    data = request.get_json(silent=True) or {}
+    try:
+        goal = to_number(data.get("goal", data.get("savings_goal", 0)), "Savings goal")
+        current_savings = to_number(data.get("current_savings", data.get("savings_saved", 0)), "Current savings")
+        monthly_contribution = to_number(data.get("monthly_contribution", 0), "Monthly contribution")
+        expense_reduction = to_number(data.get("expense_reduction", 0), "Expense reduction")
+        return jsonify(savings_projection(goal, current_savings, monthly_contribution, expense_reduction))
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+
+
+@app.route("/api/intelligence", methods=["POST"])
+def api_intelligence():
+    """Aggregate endpoint for all new final-project backend enhancements.
+
+    Stefan can call this once after any transaction/budget/savings change and receive
+    the health score, trend data, monthly comparison, and personalized insights.
+    If monthly_contribution is supplied, a savings projection is included as well.
+    """
+    data = request.get_json(silent=True) or {}
+    try:
+        transactions, budget, savings_goal, savings_saved = validate_request(data)
+        summary = calculate_summary(transactions, budget)
+        scope = latest_month_scope(transactions)
+        current_period_summary = calculate_summary(scope["transactions"], budget)
+        health = calculate_health_score(current_period_summary, savings_goal, savings_saved)
+        health["period"] = scope["period"]
+        health["used_latest_month"] = scope["used_latest_month"]
+        trends = monthly_trends(transactions)
+        comparison = compare_latest_months(transactions)
+        insights = generate_personalized_insights(
+            current_period_summary,
+            health,
+            trends,
+            comparison,
+            savings_goal,
+            savings_saved,
+        )
+
+        projection = None
+        if "monthly_contribution" in data and savings_goal > 0:
+            monthly_contribution = to_number(data.get("monthly_contribution", 0), "Monthly contribution")
+            expense_reduction = to_number(data.get("expense_reduction", 0), "Expense reduction")
+            projection = savings_projection(
+                savings_goal,
+                savings_saved,
+                monthly_contribution,
+                expense_reduction,
+            )
+
+        return jsonify({
+            "summary": summary,
+            "current_period": scope["period"],
+            "current_period_summary": current_period_summary,
+            "health": health,
+            "trends": trends,
+            "comparison": comparison,
+            "insights": insights,
+            "savings_projection": projection,
+        })
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
 
 
 if __name__ == "__main__":
