@@ -4,39 +4,248 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Data Science Analysis | Balance</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js-motion');
+      setTimeout(function () { if (!window.Motion) root.classList.remove('js-motion'); }, 2500);
+    })();
+  </script>
+  <script defer src="{{ url_for('static', filename='motion.js') }}"></script>
 </head>
-<body>
+<body class="analysis-page">
 <header>
   <a class="brand" href="/">◈ Balance<span>PERSONAL FINANCE</span></a>
-  <div class="header-links"><a class="secondary nav-link" href="/">Budget Dashboard</a><span class="badge">MIDTERM DATA SCIENCE</span></div>
+  <div class="header-links"><a class="secondary nav-link" href="/">Budget Dashboard</a><span class="badge">DATA SCIENCE · ML</span></div>
 </header>
+
+{#- Small helpers so the template stays readable -#}
+{%- macro pct(v) -%}{{ '%.1f'|format(v * 100) }}%{%- endmacro -%}
+{%- macro feature_name(raw) -%}
+  {%- set name = raw|replace('numeric__', '')|replace('categorical__', '') -%}
+  {%- if raw.startswith('categorical__') and '_' in name -%}
+    {%- set parts = name.rsplit('_', 1) -%}{{ parts[0]|replace('_', ' ')|capitalize }} = {{ parts[1] }}
+  {%- else -%}{{ name|replace('_', ' ')|capitalize }}{%- endif -%}
+{%- endmacro -%}
+
 <main>
-  <section class="intro"><div><p class="eyebrow">LESSONS 05–07 · EDA + MACHINE LEARNING</p><h1>Credit-risk data science analysis.</h1><p>Public dataset acquisition, cleaning, preprocessing, visualization, modeling, and evaluation.</p></div></section>
+  <section class="intro">
+    <div>
+      <p class="eyebrow">LESSONS 05–07 · EDA + MACHINE LEARNING</p>
+      <h1>Credit-risk data science analysis.</h1>
+      <p>Can a model tell good credit risks from bad ones? We took a public credit dataset from download to evaluated model.</p>
+    </div>
+  </section>
+
   {% if not results %}
   <section class="panel analysis-empty"><h2>Analysis results have not been generated yet</h2><p>Install the requirements and run:</p><pre>python data_analysis.py</pre><p>Then refresh this page.</p></section>
   {% else %}
-  <section class="analysis-stats">
-    <article class="panel"><p>Dataset</p><strong>{{ results.dataset.name }}</strong><small>{{ results.dataset.rows }} cleaned rows</small></article>
-    <article class="panel"><p>Logistic F1</p><strong>{{ '%.1f'|format(results.models.logistic_regression.f1 * 100) }}%</strong><small>Test-set F1 score</small></article>
-    <article class="panel"><p>Random Forest F1</p><strong>{{ '%.1f'|format(results.models.random_forest.f1 * 100) }}%</strong><small>Test-set F1 score</small></article>
-    <article class="panel"><p>Preprocessing</p><strong>3</strong><small>Engineering · scaling · encoding</small></article>
+  {%- set lr = results.models.logistic_regression -%}
+  {%- set rf = results.models.random_forest -%}
+  {%- set good = results.class_counts['0']|default(0) -%}
+  {%- set bad = results.class_counts['1']|default(0) -%}
+  {%- set total = (good + bad) or 1 -%}
+  {%- set best_acc = 'Random Forest' if rf.accuracy >= lr.accuracy else 'Logistic Regression' -%}
+  {%- set best_f1 = 'Random Forest' if rf.f1 >= lr.f1 else 'Logistic Regression' -%}
+
+  <nav class="pipeline" aria-label="Analysis steps">
+    <a href="#acquire"><span>1</span>Acquire</a>
+    <a href="#clean"><span>2</span>Clean</a>
+    <a href="#preprocess"><span>3</span>Preprocess</a>
+    <a href="#explore"><span>4</span>Explore</a>
+    <a href="#model"><span>5</span>Model</a>
+    <a href="#evaluate"><span>6</span>Evaluate</a>
+  </nav>
+
+  <section class="analysis-stats" aria-label="Key results">
+    <article class="panel"><p>Dataset</p><strong data-count="{{ results.dataset.rows }}" data-suffix=" rows">{{ '{:,}'.format(results.dataset.rows) }} rows</strong><small>{{ results.dataset.columns }} columns · {{ results.dataset.name }}</small></article>
+    <article class="panel">
+      <p>Class balance</p><strong>{{ '%.0f'|format(good / total * 100) }} / {{ '%.0f'|format(bad / total * 100) }}</strong>
+      <div class="balance-bar" aria-hidden="true"><span style="width:{{ good / total * 100 }}%"></span></div>
+      <small>Good vs. bad credit risk</small>
+    </article>
+    <article class="panel highlight"><p>Best accuracy</p><strong data-count="{{ '%.1f'|format([lr.accuracy, rf.accuracy]|max * 100) }}" data-decimals="1" data-suffix="%">{{ pct([lr.accuracy, rf.accuracy]|max) }}</strong><small>{{ best_acc }}</small></article>
+    <article class="panel"><p>Best F1 (bad risk)</p><strong data-count="{{ '%.1f'|format([lr.f1, rf.f1]|max * 100) }}" data-decimals="1" data-suffix="%">{{ pct([lr.f1, rf.f1]|max) }}</strong><small>{{ best_f1 }}</small></article>
   </section>
-  <section class="panel"><div class="section-head"><h2>Dataset and cleaning</h2><span class="badge">UCI · ID 522</span></div><p class="muted">South German Credit is a public finance/credit dataset used here to classify good vs. bad credit risk.</p><div class="analysis-table-wrap"><table><tbody>
-  <tr><th>Starting rows</th><td>{{ results.cleaning.starting_rows }}</td></tr><tr><th>Duplicates removed</th><td>{{ results.cleaning.duplicate_rows_removed }}</td></tr><tr><th>Missing cells before cleaning</th><td>{{ results.cleaning.missing_cells_before_cleaning }}</td></tr><tr><th>Invalid rows removed</th><td>{{ results.cleaning.invalid_rows_removed }}</td></tr><tr><th>Final rows</th><td>{{ results.cleaning.final_rows }}</td></tr>
-  </tbody></table></div><p><a href="{{ results.dataset.page }}" target="_blank" rel="noopener">UCI dataset source</a> · <a href="{{ results.dataset.doi }}" target="_blank" rel="noopener">Dataset DOI</a></p></section>
-  <section class="panel"><div class="section-head"><h2>Preprocessing techniques</h2><span class="badge">REQUIREMENT: 2+</span></div><ol class="analysis-list">{% for step in results.preprocessing %}<li>{{ step }}</li>{% endfor %}</ol></section>
-  <section class="analysis-chart-grid">
-    <figure class="panel"><img src="{{ url_for('static', filename='analysis/amount_histogram.png') }}" alt="Histogram of credit amounts"><figcaption>Histogram: credit amount distribution</figcaption></figure>
-    <figure class="panel"><img src="{{ url_for('static', filename='analysis/duration_boxplot.png') }}" alt="Boxplot of credit duration by risk"><figcaption>Boxplot: duration by credit-risk outcome</figcaption></figure>
-    <figure class="panel wide"><img src="{{ url_for('static', filename='analysis/correlation_heatmap.png') }}" alt="Correlation heatmap"><figcaption>Heatmap: numeric correlations</figcaption></figure>
-    <figure class="panel"><img src="{{ url_for('static', filename='analysis/class_balance.png') }}" alt="Class balance count plot"><figcaption>Countplot: good vs. bad risk balance</figcaption></figure>
-    <figure class="panel"><img src="{{ url_for('static', filename='analysis/feature_importance.png') }}" alt="Random Forest feature importance"><figcaption>Bar chart: Random Forest feature importance</figcaption></figure>
+
+  <!-- 1 + 2. Acquire and clean -->
+  <section class="analysis-grid-2">
+    <section id="acquire" class="panel step-panel">
+      <div class="section-head"><h2><span class="step-num">1</span>Acquire the data</h2><span class="badge">UCI · ID {{ results.dataset.uci_id }}</span></div>
+      <p class="muted">{{ results.dataset.name }} is a public credit dataset from the {{ results.dataset.source }}. Each row is one loan applicant, labelled as a good or bad credit risk.</p>
+      <dl class="facts">
+        <div><dt>Records</dt><dd>{{ '{:,}'.format(results.dataset.rows) }}</dd></div>
+        <div><dt>Columns</dt><dd>{{ results.dataset.columns }}</dd></div>
+        <div><dt>Target</dt><dd>credit_risk</dd></div>
+      </dl>
+      <p class="source-links"><a href="{{ results.dataset.page }}" target="_blank" rel="noopener">UCI dataset page ↗</a><a href="{{ results.dataset.doi }}" target="_blank" rel="noopener">Dataset DOI ↗</a></p>
+    </section>
+
+    <section id="clean" class="panel step-panel">
+      <div class="section-head"><h2><span class="step-num">2</span>Clean it</h2><span class="badge">QUALITY CHECKS</span></div>
+      <ol class="funnel">
+        <li><span>Starting rows</span><strong>{{ '{:,}'.format(results.cleaning.starting_rows) }}</strong></li>
+        <li class="minus"><span>Duplicates removed</span><strong>{{ ("−" ~ results.cleaning.duplicate_rows_removed) if results.cleaning.duplicate_rows_removed else "0" }}</strong></li>
+        <li class="minus"><span>Invalid rows removed</span><strong>{{ ("−" ~ results.cleaning.invalid_rows_removed) if results.cleaning.invalid_rows_removed else "0" }}</strong></li>
+        <li class="info"><span>Missing cells (before → after)</span><strong>{{ results.cleaning.missing_cells_before_cleaning }} → {{ results.cleaning.missing_cells_after_cleaning|default(0) }}</strong></li>
+        <li class="total"><span>Final rows</span><strong>{{ '{:,}'.format(results.cleaning.final_rows) }}</strong></li>
+      </ol>
+      <p class="muted">The checks still ran even where nothing needed removing. That shows the source data was already complete and consistent.</p>
+    </section>
   </section>
-  <section class="panel"><div class="section-head"><h2>Model comparison</h2><span class="badge">2 ML ALGORITHMS</span></div><div class="table-wrap"><table><thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody>
-    <tr><td>Logistic Regression</td><td>{{ '%.3f'|format(results.models.logistic_regression.accuracy) }}</td><td>{{ '%.3f'|format(results.models.logistic_regression.precision) }}</td><td>{{ '%.3f'|format(results.models.logistic_regression.recall) }}</td><td>{{ '%.3f'|format(results.models.logistic_regression.f1) }}</td></tr>
-    <tr><td>Random Forest</td><td>{{ '%.3f'|format(results.models.random_forest.accuracy) }}</td><td>{{ '%.3f'|format(results.models.random_forest.precision) }}</td><td>{{ '%.3f'|format(results.models.random_forest.recall) }}</td><td>{{ '%.3f'|format(results.models.random_forest.f1) }}</td></tr>
-  </tbody></table></div><p class="muted">Positive class: bad credit risk. Both models use the same stratified test set.</p></section>
+
+  <!-- 3. Preprocess -->
+  <section id="preprocess" class="panel step-panel">
+    <div class="section-head"><h2><span class="step-num">3</span>Preprocess for modeling</h2><span class="badge">{{ results.preprocessing|length }} TECHNIQUES</span></div>
+    {%- set why = [
+      'New columns help the model: monthly payment burden and age bands.',
+      'Puts numbers like amount and age on the same scale so no feature dominates.',
+      'Turns category codes into yes/no columns the model can read.'
+    ] -%}
+    <div class="prep-cards">
+      {% for step in results.preprocessing %}
+      <article><span class="prep-index">0{{ loop.index }}</span><strong>{{ step }}</strong><p>{{ why[loop.index0] if loop.index0 < why|length else '' }}</p></article>
+      {% endfor %}
+    </div>
+    <p class="muted">Scaling and encoding are fitted inside each model pipeline on the training data only, which prevents data leakage.</p>
+  </section>
+
+  <!-- 4. Explore -->
+  <section id="explore" class="step-block">
+    <div class="block-head"><h2><span class="step-num">4</span>Explore the data</h2><p class="muted">Descriptive statistics, correlations and five charts. Click a chart to open it full size.</p></div>
+
+    <div class="analysis-grid-2">
+      <section class="panel">
+        <div class="section-head"><h2>Key statistics</h2><span class="badge">MEAN · MEDIAN · STD</span></div>
+        {%- set stat_labels = {'amount': 'Credit amount (DM)', 'duration': 'Duration (months)', 'age': 'Age (years)', 'amount_per_month': 'Amount per month'} -%}
+        <div class="table-wrap"><table class="stats-table">
+          <thead><tr><th>Feature</th><th>Mean</th><th>Median</th><th>Std</th></tr></thead>
+          <tbody>
+          {% for key, label in stat_labels.items() if key in results.descriptive_statistics.mean %}
+            <tr><td>{{ label }}</td><td>{{ '{:,.1f}'.format(results.descriptive_statistics.mean[key]) }}</td><td>{{ '{:,.1f}'.format(results.descriptive_statistics.median[key]) }}</td><td>{{ '{:,.1f}'.format(results.descriptive_statistics.std[key]) }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table></div>
+        {% if 'amount' in results.descriptive_statistics.mean %}
+        <p class="muted">Mean credit amount is above the median ({{ '{:,.0f}'.format(results.descriptive_statistics.mean.amount) }} vs {{ '{:,.0f}'.format(results.descriptive_statistics.median.amount) }}). A few large loans pull the average up, so the distribution is right-skewed (see the histogram).</p>
+        {% endif %}
+      </section>
+
+      <section class="panel">
+        <div class="section-head"><h2>What moves with bad risk?</h2><span class="badge">CORRELATION</span></div>
+        {%- set corr = results.correlations.credit_risk|default({}) -%}
+        {%- set ns = namespace(maxabs=0.0001) -%}
+        {%- for k, v in corr.items() if k != 'credit_risk' -%}{%- if v|abs > ns.maxabs -%}{%- set ns.maxabs = v|abs -%}{%- endif -%}{%- endfor -%}
+        <div class="corr-list">
+          {% for k, v in corr|dictsort(by='value')|reverse if k != 'credit_risk' %}
+          <div class="corr-row">
+            <span class="corr-name">{{ k|replace('_', ' ')|capitalize }}</span>
+            <div class="corr-track"><div class="corr-bar {{ 'pos' if v >= 0 else 'neg' }}" style="width:{{ (v|abs / ns.maxabs * 50)|round(1) }}%"></div></div>
+            <strong>{{ '%+.2f'|format(v) }}</strong>
+          </div>
+          {% endfor %}
+        </div>
+        <p class="muted">Positive values go with bad credit risk. Longer loans and larger amounts show the strongest link, but every correlation here is weak (|r| &lt; 0.3), so no single feature decides the outcome. These are correlations only and do not show cause.</p>
+      </section>
+    </div>
+
+    <section class="analysis-chart-grid">
+      <figure class="panel"><a href="{{ url_for('static', filename='analysis/amount_histogram.png') }}" target="_blank" rel="noopener"><img src="{{ url_for('static', filename='analysis/amount_histogram.png') }}" alt="Histogram of credit amounts" loading="lazy"></a><figcaption><strong>Histogram · credit amount</strong>Most loans are small, with a long tail of large ones.</figcaption></figure>
+      <figure class="panel"><a href="{{ url_for('static', filename='analysis/duration_boxplot.png') }}" target="_blank" rel="noopener"><img src="{{ url_for('static', filename='analysis/duration_boxplot.png') }}" alt="Boxplot of credit duration by risk" loading="lazy"></a><figcaption><strong>Boxplot · duration by outcome</strong>Bad-risk loans tend to run longer.</figcaption></figure>
+      <figure class="panel wide"><a href="{{ url_for('static', filename='analysis/correlation_heatmap.png') }}" target="_blank" rel="noopener"><img src="{{ url_for('static', filename='analysis/correlation_heatmap.png') }}" alt="Correlation heatmap" loading="lazy"></a><figcaption><strong>Heatmap · numeric correlations</strong>Duration and amount are strongly related to each other (r = {{ '%.2f'|format(results.correlations.duration.amount|default(0)) }}).</figcaption></figure>
+      <figure class="panel"><a href="{{ url_for('static', filename='analysis/class_balance.png') }}" target="_blank" rel="noopener"><img src="{{ url_for('static', filename='analysis/class_balance.png') }}" alt="Class balance count plot" loading="lazy"></a><figcaption><strong>Countplot · class balance</strong>{{ good }} good vs {{ bad }} bad. The imbalance is why we report F1, not just accuracy.</figcaption></figure>
+      <figure class="panel"><a href="{{ url_for('static', filename='analysis/feature_importance.png') }}" target="_blank" rel="noopener"><img src="{{ url_for('static', filename='analysis/feature_importance.png') }}" alt="Random Forest feature importance" loading="lazy"></a><figcaption><strong>Bar chart · feature importance</strong>Which inputs the Random Forest relied on most.</figcaption></figure>
+    </section>
+  </section>
+
+  <!-- 5. Model -->
+  <section id="model" class="panel step-panel">
+    <div class="section-head"><h2><span class="step-num">5</span>Train two models</h2><span class="badge">{{ results.models.train_rows }} TRAIN · {{ results.models.test_rows }} TEST</span></div>
+    <div class="model-cards">
+      <article><strong>Logistic Regression</strong><p>A simple, explainable baseline. It weighs each feature to estimate the chance of bad risk.</p></article>
+      <article><strong>Random Forest</strong><p>Many decision trees voting together. It can capture non-linear patterns and interactions.</p></article>
+    </div>
+    <p class="muted">Both models use the same stratified 75/25 split, so they are compared on identical test rows with the same good/bad ratio.</p>
+  </section>
+
+  <!-- 6. Evaluate -->
+  <section id="evaluate" class="step-block">
+    <div class="block-head"><h2><span class="step-num">6</span>Evaluate</h2><p class="muted">Positive class = <strong>bad credit risk</strong>. Precision, recall and F1 describe how well each model catches risky applicants.</p></div>
+
+    <section class="panel">
+      <div class="section-head"><h2>Model comparison</h2><div class="model-legend"><span><i class="legend-dot lr-dot"></i>Logistic Regression</span><span><i class="legend-dot rf-dot"></i>Random Forest</span></div></div>
+      {%- set metrics = [
+        ('accuracy', 'Accuracy', 'Share of all test applicants classified correctly.'),
+        ('precision', 'Precision', 'Of applicants flagged as bad risk, how many really were.'),
+        ('recall', 'Recall', 'Of the truly bad-risk applicants, how many were caught.'),
+        ('f1', 'F1 score', 'Balance of precision and recall, the fairest single number here.')
+      ] -%}
+      <div class="metric-grid">
+        {% for key, label, help in metrics %}
+        {%- set a = lr[key] -%}{%- set b = rf[key] -%}
+        <article class="metric">
+          <div class="metric-head"><strong>{{ label }}</strong><span class="metric-winner">{{ 'Tie' if (a - b)|abs < 0.001 else ('LR' if a > b else 'RF') ~ ' +' ~ '%.1f'|format((a - b)|abs * 100) ~ ' pts' }}</span></div>
+          <div class="metric-row"><span>LR</span><div class="metric-track"><div class="metric-bar lr" style="width:{{ a * 100 }}%"></div></div><b data-count="{{ '%.1f'|format(a * 100) }}" data-decimals="1" data-suffix="%">{{ pct(a) }}</b></div>
+          <div class="metric-row"><span>RF</span><div class="metric-track"><div class="metric-bar rf" style="width:{{ b * 100 }}%"></div></div><b data-count="{{ '%.1f'|format(b * 100) }}" data-decimals="1" data-suffix="%">{{ pct(b) }}</b></div>
+          <p>{{ help }}</p>
+        </article>
+        {% endfor %}
+      </div>
+      <details class="raw-table">
+        <summary>Show exact values</summary>
+        <div class="table-wrap"><table><thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody>
+          <tr><td>Logistic Regression</td><td>{{ '%.3f'|format(lr.accuracy) }}</td><td>{{ '%.3f'|format(lr.precision) }}</td><td>{{ '%.3f'|format(lr.recall) }}</td><td>{{ '%.3f'|format(lr.f1) }}</td></tr>
+          <tr><td>Random Forest</td><td>{{ '%.3f'|format(rf.accuracy) }}</td><td>{{ '%.3f'|format(rf.precision) }}</td><td>{{ '%.3f'|format(rf.recall) }}</td><td>{{ '%.3f'|format(rf.f1) }}</td></tr>
+        </tbody></table></div>
+      </details>
+    </section>
+
+    <div class="analysis-grid-2">
+      {% for title, m, cls in [('Logistic Regression', lr, 'lr'), ('Random Forest', rf, 'rf')] if m.confusion_matrix is defined %}
+      {%- set cm = m.confusion_matrix -%}
+      <section class="panel">
+        <div class="section-head"><h2>{{ title }}</h2><span class="badge">CONFUSION MATRIX</span></div>
+        <div class="cm" role="table" aria-label="{{ title }} confusion matrix">
+          <div class="cm-corner"></div><div class="cm-col">Predicted good</div><div class="cm-col">Predicted bad</div>
+          <div class="cm-rowlabel">Actually good</div>
+          <div class="cm-cell ok"><strong data-count="{{ cm[0][0] }}">{{ cm[0][0] }}</strong><span>correctly approved</span></div>
+          <div class="cm-cell miss"><strong data-count="{{ cm[0][1] }}">{{ cm[0][1] }}</strong><span>false alarm</span></div>
+          <div class="cm-rowlabel">Actually bad</div>
+          <div class="cm-cell miss strong"><strong data-count="{{ cm[1][0] }}">{{ cm[1][0] }}</strong><span>missed risk</span></div>
+          <div class="cm-cell ok"><strong data-count="{{ cm[1][1] }}">{{ cm[1][1] }}</strong><span>risk caught</span></div>
+        </div>
+        <p class="muted">Caught {{ cm[1][1] }} of {{ cm[1][0] + cm[1][1] }} bad-risk applicants and wrongly flagged {{ cm[0][1] }} good ones.</p>
+      </section>
+      {% endfor %}
+    </div>
+
+    <div class="analysis-grid-2">
+      <section class="panel">
+        <div class="section-head"><h2>Top features</h2><span class="badge">RANDOM FOREST</span></div>
+        {%- set top = results.models.top_features|default([]) -%}
+        {%- set maxi = (top[0].importance if top else 1) or 1 -%}
+        <div class="feature-list">
+          {% for f in top[:10] %}
+          <div class="feature-row"><span title="{{ f.feature }}">{{ feature_name(f.feature) }}</span><div class="feature-track"><div style="width:{{ f.importance / maxi * 100 }}%"></div></div><b>{{ '%.3f'|format(f.importance) }}</b></div>
+          {% endfor %}
+        </div>
+        <p class="muted">Labels like "Status = 4" are category codes from the original dataset.</p>
+      </section>
+
+      <section class="panel takeaways">
+        <div class="section-head"><h2>Takeaways</h2><span class="badge">CONCLUSION</span></div>
+        <ul>
+          <li><strong>{{ best_acc }}</strong> had the higher accuracy ({{ pct([lr.accuracy, rf.accuracy]|max) }}).</li>
+          <li><strong>{{ best_f1 }}</strong> had the higher F1 for bad risk ({{ pct([lr.f1, rf.f1]|max) }}){% if (lr.f1 - rf.f1)|abs < 0.01 %}, though the two are almost tied{% endif %}.</li>
+          {%- set hi_recall = 'Logistic Regression' if lr.recall >= rf.recall else 'Random Forest' -%}
+          <li><strong>{{ hi_recall }}</strong> caught more bad-risk applicants (recall {{ pct([lr.recall, rf.recall]|max) }} vs {{ pct([lr.recall, rf.recall]|min) }}){% if (lr.recall >= rf.recall and lr.precision < rf.precision) or (rf.recall > lr.recall and rf.precision < lr.precision) %}, but it raised more false alarms{% endif %}.</li>
+          <li>With a {{ '%.0f'|format(good / total * 100) }}/{{ '%.0f'|format(bad / total * 100) }} class split, accuracy alone looks better than it is. Always-guess-good would already score {{ '%.0f'|format(good / total * 100) }}%.</li>
+        </ul>
+        <p class="tip-disclaimer">Educational ML exercise on historical data. Not for real lending decisions.</p>
+      </section>
+    </div>
+  </section>
   {% endif %}
 </main>
-<footer>Balance · Personal Finance Dashboard + Data Science Midterm</footer>
+<footer>Balance · Personal Finance Intelligence Platform · Data Science &amp; Machine Learning</footer>
 </body></html>

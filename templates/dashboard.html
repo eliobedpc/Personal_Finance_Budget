@@ -5,12 +5,52 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Balance | Personal Budget Dashboard</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script>
+    // Runs before first paint: turns on the motion styles and decides whether the intro plays
+    // (on every page load, never with reduced motion). If motion.js fails to load,
+    // the failsafe below shows the page without any motion.
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js-motion');
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('intro-on');
+      setTimeout(function () { if (!window.Motion) root.classList.remove('js-motion', 'intro-on'); }, 2500);
+    })();
+  </script>
+  <script defer src="{{ url_for('static', filename='motion.js') }}"></script>
   <script defer src="{{ url_for('static', filename='dashboard.js') }}"></script>
 </head>
 <body>
+<!-- Stefan: quick-intro start screen. Tallies the latest month, sweeps the health gauge, then lifts away. -->
+<div id="intro" class="intro-screen" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+  <button id="intro-skip" class="intro-skip" type="button">Skip intro</button>
+  <div class="intro-tally-group">
+  <p id="intro-title" class="intro-eyebrow">BALANCE · YOUR MONTH SO FAR</p>
+  <div class="intro-tally">
+    <div><p>Income</p><strong id="intro-income">$0</strong></div>
+    <div><p>Expenses</p><strong id="intro-expenses">$0</strong></div>
+    <div><p>Remaining</p><strong id="intro-remaining">$0</strong></div>
+  </div>
+  <div class="intro-gauge">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="intro-gauge-track" cx="60" cy="60" r="52"></circle>
+      <circle id="intro-arc" class="intro-gauge-arc" cx="60" cy="60" r="52"></circle>
+    </svg>
+    <div class="intro-gauge-label"><strong id="intro-score">0</strong><span>health</span><span>score</span></div>
+  </div>
+  <p id="intro-status" class="intro-status" aria-live="polite"></p>
+  </div>
+  <!-- After the tally: the mark drops onto a beam that tips and settles level, then the name rises. -->
+  <div class="intro-logo" aria-hidden="true">
+    <span class="intro-logo-mark">◈</span>
+    <span class="intro-logo-beam"></span>
+    <span class="intro-logo-word">Balance</span>
+    <span class="intro-logo-sub">PERSONAL FINANCE</span>
+  </div>
+</div>
+
 <header>
   <a class="brand" href="/">◈ Balance<span>PERSONAL FINANCE</span></a>
-  <div class="header-links"><a class="secondary nav-link" href="/analysis">Data Science Analysis</a><span class="badge">CLASS PROJECT · LOCAL DEMO</span></div>
+  <div class="header-links"><button id="replay-intro" class="secondary nav-link" type="button">Replay intro</button><a class="secondary nav-link" href="/analysis">Data Science Analysis</a><span class="badge">CLASS PROJECT · LOCAL DEMO</span></div>
 </header>
 
 <main>
@@ -20,7 +60,7 @@
       <h1>Your money, at a glance.</h1>
       <p>Track what comes in. Understand what goes out.</p>
     </div>
-    <button id="demo" class="secondary">Load sample month</button>
+    <button id="demo" class="secondary">Load sample data</button>
   </section>
 
   <p class="notice">Your data is saved in this browser automatically. USD · No bank account connection required.</p>
@@ -31,7 +71,7 @@
     <article><p>Total expenses</p><strong id="expenses">$0.00</strong><small>Money going out</small></article>
     <article class="highlight"><p>Money remaining</p><strong id="remaining">$0.00</strong><small>Income minus expenses</small></article>
     <article>
-      <p>Monthly budget</p>
+      <p id="budget-label">Monthly budget</p>
       <strong id="budget-used">N/A</strong>
       <small id="budget-status">No budget set</small>
       <div class="budget-progress" aria-hidden="true"><div id="budget-progress-bar"></div></div>
@@ -49,6 +89,75 @@
     </div>
   </section>
   <p class="tip-disclaimer">Educational information only, not individualized financial or investment advice.</p>
+
+  <!-- Stefan: Final project — Financial Intelligence (data from POST /api/intelligence) -->
+  <section class="intel" aria-labelledby="intel-heading">
+    <div class="intel-head">
+      <div>
+        <p class="eyebrow">FINAL PROJECT · FINANCIAL INTELLIGENCE</p>
+        <h2 id="intel-heading">How you're doing</h2>
+      </div>
+      <span id="intel-period" class="badge">NO DATED ACTIVITY</span>
+    </div>
+
+    <div class="intel-grid">
+      <!-- 1. Financial Health Score -->
+      <section class="panel health-panel">
+        <div class="section-head"><h2>Financial health score</h2><span id="health-status" class="status-pill">—</span></div>
+        <div class="health-wrap">
+          <div id="health-gauge" class="health-gauge" role="img" aria-label="Financial health score">
+            <div class="health-center"><strong id="health-score">—</strong><span>out of 100</span></div>
+          </div>
+          <div id="health-components" class="health-components"></div>
+        </div>
+        <p id="health-note" class="muted"></p>
+        <p id="health-disclaimer" class="tip-disclaimer">Educational indicator only; not financial, lending, or investment advice.</p>
+      </section>
+
+      <!-- 2. Personalized Insights -->
+      <section class="panel">
+        <div class="section-head"><h2>Personalized insights</h2><span class="badge">BASED ON YOUR DATA</span></div>
+        <div id="insights" class="insights"><p class="muted">Add transactions to see insights.</p></div>
+      </section>
+    </div>
+
+    <!-- 3. Monthly Spending Trends -->
+    <section class="panel trends-panel">
+      <div class="section-head"><h2>Monthly spending trends</h2><span class="badge">INCOME · EXPENSES · REMAINING</span></div>
+      <div class="trend-legend">
+        <span><i class="legend-dot dot-income"></i>Income</span>
+        <span><i class="legend-dot dot-expenses"></i>Expenses</span>
+        <span><i class="legend-dot dot-remaining"></i>Remaining</span>
+      </div>
+      <div id="trend-chart" class="trend-chart" role="img" aria-label="Monthly income, expenses and remaining balance"></div>
+      <div class="trend-stats">
+        <article><p>Average monthly expenses</p><strong id="trend-average">—</strong></article>
+        <article><p>Highest-spending month</p><strong id="trend-high">—</strong><small id="trend-high-amount"></small></article>
+        <article><p>Lowest-spending month</p><strong id="trend-low">—</strong><small id="trend-low-amount"></small></article>
+      </div>
+      <p id="trend-note" class="chart-note"></p>
+    </section>
+
+    <!-- 4. Month-over-Month Comparison -->
+    <section class="panel">
+      <div class="section-head"><h2>Month-over-month</h2><span id="compare-label" class="badge">LATEST TWO MONTHS</span></div>
+      <div id="comparison" class="comparison"><p class="muted">At least two months of dated transactions are needed for comparison.</p></div>
+    </section>
+
+    <!-- 5. Savings Projection / What-If Simulator -->
+    <section class="panel simulator">
+      <div class="section-head"><h2>Savings projection &amp; what-if</h2><span class="badge">SIMULATOR</span></div>
+      <p class="muted">Uses your savings goal below. Projections assume no interest or investment return.</p>
+      <form id="simulator-form" novalidate>
+        <div class="fields">
+          <div><label for="monthly-contribution">Monthly contribution ($)</label><input id="monthly-contribution" type="number" min="0" step="1" value="500"></div>
+          <div><label for="expense-reduction">What if I cut expenses by ($/month)</label><input id="expense-reduction" type="number" min="0" step="1" value="0"></div>
+        </div>
+        <input id="expense-reduction-range" type="range" min="0" max="1000" step="25" value="0" aria-label="Expense reduction slider">
+      </form>
+      <div id="projection" class="projection"><p class="muted">Set a savings goal to see a projection.</p></div>
+    </section>
+  </section>
 
   <div class="layout">
     <section class="panel">

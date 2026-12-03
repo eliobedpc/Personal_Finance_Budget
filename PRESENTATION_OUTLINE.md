@@ -1,4 +1,4 @@
-# Midterm Presentation Outline
+# Final Project Presentation Outline
 
 ## 1. Project Idea
 **Personal Finance & Budget Dashboard + Credit-Risk Data Science Analysis**

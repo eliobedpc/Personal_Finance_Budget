@@ -311,3 +311,277 @@ main > .panel + .panel{
         text-align:left;
     }
 }
+
+
+/* =========================================================
+   Stefan: FINAL PROJECT — FINANCIAL INTELLIGENCE
+   Health score, insights, monthly trends, month-over-month,
+   savings projection / what-if simulator.
+   ========================================================= */
+.intel{margin:8px 0 28px;display:grid;gap:24px}
+.intel-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.intel-head h2{font-size:clamp(22px,2.6vw,28px);letter-spacing:-.8px;margin:6px 0 0}
+.intel-head .eyebrow{margin:0}
+.intel-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+
+/* Health score */
+.status-pill{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:7px 11px;border-radius:999px;background:#e8eee9;color:#52685f}
+.status-excellent{background:#d6eee2;color:#145a43}
+.status-good{background:#e1efe6;color:#2a6a52}
+.status-attention{background:#f7ead3;color:#8a5a12}
+.status-risk{background:#f8dedb;color:#9b302d}
+.health-wrap{display:flex;align-items:center;gap:28px;margin-top:22px;flex-wrap:wrap}
+.health-gauge{--score:0%;--gauge-color:#9fb2a8;width:168px;height:168px;border-radius:50%;flex:0 0 auto;position:relative;display:grid;place-items:center;background:conic-gradient(var(--gauge-color) 0 var(--score),#e6ece8 var(--score) 100%);transition:background .4s}
+.health-gauge::after{content:"";position:absolute;inset:16px;border-radius:50%;background:#fff}
+.health-gauge[data-level="status-excellent"]{--gauge-color:#1f6e54}
+.health-gauge[data-level="status-good"]{--gauge-color:#43886c}
+.health-gauge[data-level="status-attention"]{--gauge-color:#c38a2f}
+.health-gauge[data-level="status-risk"]{--gauge-color:#b34d47}
+.health-center{position:relative;z-index:1;text-align:center}
+.health-center strong{display:block;font-size:44px;letter-spacing:-2px;color:#173f35;line-height:1}
+.health-center span{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#6b7c73;margin-top:6px}
+.health-components{flex:1;min-width:200px}
+.component-row{margin:0 0 13px}
+.component-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;color:#40564d}
+.component-label strong{font-size:12px;color:#173f35}
+.component-track{height:8px;border-radius:999px;background:#eef2ee;overflow:hidden}
+.component-bar{height:100%;border-radius:999px;transition:width .4s}
+.component-bar.good{background:#2f735c}.component-bar.mid{background:#c38a2f}.component-bar.low{background:#b34d47}
+#health-note{margin:16px 0 0}
+
+/* Insights */
+.insights{display:grid;gap:10px;margin-top:18px}
+.insight{display:flex;gap:12px;align-items:flex-start;border:1px solid #e0e7e2;border-left-width:4px;border-radius:10px;padding:12px 14px;background:#fbfcfb}
+.insight strong{display:block;font-size:13px;color:#173f35}
+.insight p{margin:3px 0 0;font-size:12px;line-height:1.5;color:#52665c}
+.insight-icon{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
+.insight-positive{border-left-color:#2f735c}.insight-positive .insight-icon{background:#2f735c}
+.insight-warning{border-left-color:#c38a2f;background:#fffaf1}.insight-warning .insight-icon{background:#c38a2f}
+.insight-info{border-left-color:#537b91}.insight-info .insight-icon{background:#537b91;font-style:italic;font-family:Georgia,serif}
+.insight-score{border-left-color:#174f40}.insight-score .insight-icon{background:#174f40}
+
+/* Monthly trends */
+.trend-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:#52665c}
+.trend-legend span{display:inline-flex;align-items:center;gap:7px}
+.dot-income{background:#2f735c}.dot-expenses{background:#b9853f}.dot-remaining{background:#537b91}
+.trend-chart{margin-top:10px;width:100%}
+.trend-chart svg{width:100%;height:260px;display:block;overflow:visible}
+.trend-empty{padding:40px 0;text-align:center}
+.grid-line{stroke:#edf1ee;stroke-width:1}
+.zero-line{stroke:#b8c6be;stroke-width:1}
+.axis-label{font-size:11px;fill:#6b7c73;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.bar-income{fill:#2f735c}.bar-expenses{fill:#b9853f}.bar-remaining{fill:#537b91}.bar-negative{fill:#b34d47}
+.trend-chart rect{transition:opacity .15s}.trend-chart rect:hover{opacity:.8}
+.trend-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.trend-stats article,.compare-card,.projection-card{border:1px solid #e0e7e2;border-radius:10px;padding:16px;background:#f8faf8}
+.trend-stats p,.compare-label,.projection-card p{margin:0 0 8px;color:#61736b;font-size:11px}
+.trend-stats strong{font-size:20px;color:#173f35;display:block}
+.trend-stats small{display:block;margin-top:4px;color:#6c7d74;font-size:11px}
+
+/* Month-over-month */
+.comparison{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.compare-card strong{display:block;font-size:24px;letter-spacing:-.6px;color:#173f35}
+.compare-card small{display:block;color:#6c7d74;font-size:11px;margin-top:4px}
+.compare-change{display:inline-block;margin-top:12px;font-size:11px;font-weight:700;padding:5px 9px;border-radius:999px}
+.compare-card.good{border-top:3px solid #2f735c}.compare-card.good .compare-change{background:#dcefe5;color:#145a43}
+.compare-card.bad{border-top:3px solid #b34d47}.compare-card.bad .compare-change{background:#f8dedb;color:#9b302d}
+.compare-card.flat{border-top:3px solid #b8c6be}.compare-card.flat .compare-change{background:#eef2ee;color:#52665c}
+
+/* Savings simulator */
+#expense-reduction-range{width:100%;margin-top:14px;accent-color:#174f40;min-height:auto;padding:0;border:0}
+.projection{margin-top:18px}
+.projection-progress p{margin:0;font-size:12px;color:#40564d}
+.projection-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.projection-card strong{display:block;font-size:20px;color:#173f35;letter-spacing:-.4px}
+.projection-card small{display:block;margin-top:6px;color:#6c7d74;font-size:11px}
+.projection-card.what-if{background:#eef6f1;border-color:#cfe2d6}
+.projection-card.saved{background:#174f40;border-color:#174f40}
+.projection-card.saved p,.projection-card.saved small{color:#d4e8de}.projection-card.saved strong{color:#fff}
+
+@media(max-width:800px){
+  .intel-grid,.comparison,.trend-stats,.projection-cards{grid-template-columns:1fr}
+  .health-wrap{justify-content:center}
+  .trend-chart svg{height:220px}
+}
+
+/* Keep the hidden table-header label inside the scrolling table on phones. */
+.table-wrap{position:relative}
+
+/* =========================================================
+   Stefan: FINAL PROJECT — ANALYSIS PAGE POLISH
+   ========================================================= */
+.analysis-page main{display:grid;gap:24px}
+.analysis-page .intro p:last-child{max-width:640px}
+.pipeline{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:5;background:rgba(244,246,243,.92);backdrop-filter:blur(6px);padding:10px 0;margin:-6px 0 -8px}
+.pipeline a{display:inline-flex;align-items:center;gap:8px;padding:8px 13px 8px 8px;border:1px solid #dce5de;border-radius:999px;background:#fff;color:#174f40;font-size:12px;font-weight:650;text-decoration:none}
+.pipeline a:hover{border-color:#174f40}
+.pipeline span,.step-num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#174f40;color:#fff;font-size:11px;font-weight:800;flex:0 0 auto}
+.step-num{margin-right:10px;vertical-align:2px}
+.analysis-page .analysis-stats{margin:0}
+.analysis-stats .highlight{background:#174f40;border-color:#174f40}
+.analysis-stats .highlight p,.analysis-stats .highlight small{color:#d4e8de}.analysis-stats .highlight strong{color:#fff}
+.balance-bar{height:8px;border-radius:999px;background:#b9853f;overflow:hidden;margin-top:12px}.balance-bar span{display:block;height:100%;background:#2f735c}
+.analysis-grid-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.step-panel .section-head h2,.block-head h2{display:flex;align-items:center}
+.step-block{display:grid;gap:24px;scroll-margin-top:70px}
+.step-panel,#acquire,#clean{scroll-margin-top:70px}
+.block-head h2{font-size:22px;letter-spacing:-.5px;margin:0}
+.block-head p{margin:6px 0 0}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.facts div{border:1px solid #e0e7e2;border-radius:10px;padding:12px;background:#f8faf8}
+.facts dt{font-size:11px;color:#61736b}.facts dd{margin:4px 0 0;font-size:18px;font-weight:750;color:#173f35}
+.source-links{display:flex;gap:16px;flex-wrap:wrap;font-size:12px}.source-links a{color:#174f40;font-weight:700;text-decoration:none}.source-links a:hover{text-decoration:underline}
+.funnel{list-style:none;padding:0;margin:18px 0 12px;display:grid;gap:6px}
+.funnel li{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:8px;background:#f8faf8;border:1px solid #e8ede9;font-size:13px}
+.funnel li strong{font-variant-numeric:tabular-nums}
+.funnel .minus{margin-left:16px}.funnel .info{margin-left:16px;color:#52665c}
+.funnel .total{background:#174f40;border-color:#174f40;color:#fff}
+.prep-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 6px}
+.prep-cards article{border:1px solid #e0e7e2;border-radius:10px;padding:16px;background:#f8faf8}
+.prep-index{font-size:11px;font-weight:800;color:#b9853f;letter-spacing:1px}
+.prep-cards strong{display:block;margin:6px 0;font-size:14px;color:#173f35}
+.prep-cards p{margin:0;font-size:12px;line-height:1.5;color:#52665c}
+.stats-table td,.stats-table th{text-align:right;font-variant-numeric:tabular-nums}.stats-table td:first-child,.stats-table th:first-child{text-align:left}
+.corr-list{margin-top:16px;display:grid;gap:9px}
+.corr-row{display:grid;grid-template-columns:130px 1fr 48px;gap:10px;align-items:center;font-size:12px}
+.corr-row strong{text-align:right;font-variant-numeric:tabular-nums}
+.corr-track{position:relative;height:12px;background:#f0f3f0;border-radius:4px}
+.corr-track::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#b8c6be}
+.corr-bar{position:absolute;top:0;bottom:0;border-radius:4px}
+.corr-bar.pos{left:50%;background:#b34d47}.corr-bar.neg{right:50%;background:#2f735c}
+.analysis-page .analysis-chart-grid figure{margin:0}
+.analysis-page .analysis-chart-grid img{transition:transform .2s}
+.analysis-page .analysis-chart-grid a:hover img{transform:scale(1.01)}
+.analysis-page figcaption strong{display:block;color:#173f35;font-size:13px;margin-bottom:3px}
+.analysis-page figcaption{font-size:12px;color:#61736b;text-align:left}
+.model-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 6px}
+.model-cards article{border:1px solid #e0e7e2;border-left:4px solid #537b91;border-radius:10px;padding:16px;background:#f8faf8}
+.model-cards article+article{border-left-color:#174f40}
+.model-cards strong{color:#173f35}.model-cards p{margin:6px 0 0;font-size:12px;line-height:1.5;color:#52665c}
+.model-legend{display:flex;gap:14px;font-size:12px;color:#52665c;flex-wrap:wrap}.model-legend span{display:inline-flex;align-items:center;gap:6px}
+.lr-dot{background:#537b91}.rf-dot{background:#174f40}
+.metric-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px}
+.metric{border:1px solid #e0e7e2;border-radius:10px;padding:16px;background:#fbfcfb}
+.metric-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.metric-head strong{color:#173f35}
+.metric-winner{font-size:10px;font-weight:800;letter-spacing:.6px;padding:4px 8px;border-radius:999px;background:#e1efe6;color:#145a43}
+.metric-row{display:grid;grid-template-columns:24px 1fr 52px;gap:10px;align-items:center;font-size:12px;margin:7px 0}
+.metric-row span{color:#61736b;font-weight:700}.metric-row b{text-align:right;font-variant-numeric:tabular-nums}
+.metric-track{height:12px;background:#eef2ee;border-radius:4px;overflow:hidden}
+.metric-bar{height:100%;border-radius:4px}.metric-bar.lr{background:#537b91}.metric-bar.rf{background:#174f40}
+.metric p{margin:10px 0 0;font-size:11px;line-height:1.5;color:#61736b}
+.raw-table{margin-top:16px;font-size:13px}.raw-table summary{cursor:pointer;color:#174f40;font-weight:700;font-size:12px}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;margin-top:18px;font-size:11px}
+.cm-col,.cm-rowlabel{color:#61736b;font-weight:700;display:flex;align-items:center}
+.cm-col{justify-content:center;padding-bottom:2px}.cm-rowlabel{padding-right:8px}
+.cm-cell{border-radius:10px;padding:16px 10px;text-align:center}
+.cm-cell strong{display:block;font-size:26px;letter-spacing:-1px}.cm-cell span{color:inherit;opacity:.8}
+.cm-cell.ok{background:#dcefe5;color:#145a43}.cm-cell.miss{background:#f7ead3;color:#8a5a12}.cm-cell.miss.strong{background:#f8dedb;color:#9b302d}
+.feature-list{margin-top:16px;display:grid;gap:9px}
+.feature-row{display:grid;grid-template-columns:minmax(0,160px) 1fr 48px;gap:10px;align-items:center;font-size:12px}
+.feature-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feature-row b{text-align:right;font-variant-numeric:tabular-nums}
+.feature-track{height:12px;background:#eef2ee;border-radius:4px;overflow:hidden}.feature-track div{height:100%;background:#2f735c;border-radius:4px}
+.takeaways ul{margin:16px 0 0;padding-left:18px;display:grid;gap:10px;font-size:13px;line-height:1.55;color:#40564d}
+@media(max-width:800px){
+  .analysis-grid-2,.prep-cards,.model-cards,.metric-grid{grid-template-columns:1fr}
+  .facts{grid-template-columns:repeat(3,1fr)}
+  .corr-row{grid-template-columns:100px 1fr 44px}
+  .pipeline{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .pipeline a{flex:0 0 auto}
+}
+.analysis-page main{grid-template-columns:minmax(0,1fr)}
+.analysis-page .stats-table{min-width:0!important}
+.stats-table td,.stats-table th{padding:12px 6px}
+
+/* =========================================================
+   Stefan: FINAL PROJECT — MOTION LAYER
+   Interaction thesis: a short tally intro (count-up 900 ms / 120 ms apart,
+   gauge sweep 1100 ms, exit 350 ms ease-in), then cards settle in
+   (420 ms, 60 ms stagger), bars grow (600 ms on scroll-in, 400 ms after an edit),
+   numbers roll (400 ms after an edit). Reduced motion: no movement.
+   ========================================================= */
+:root{
+  --ease-out:cubic-bezier(0.22,1,0.36,1);
+  --ease-in:cubic-bezier(0.32,0,0.67,0);
+  --settle-ms:420ms;
+  --grow-ms:600ms;
+  --edit-ms:400ms;
+}
+
+/* ---------- Quick intro ---------- */
+.intro-screen{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,4vh,36px);padding:24px 16px;background:#174f40;color:#fff;text-align:center;cursor:pointer}
+.intro-on .intro-screen{display:flex}
+.intro-on body{overflow:hidden}
+.intro-screen.leaving{transform:translateY(-100%);transition:transform 350ms var(--ease-in)}
+.intro-eyebrow{margin:0;font-size:11px;font-weight:700;letter-spacing:2.5px;color:#cfe3d8}
+.intro-tally{display:grid;grid-template-columns:repeat(3,auto);gap:clamp(18px,5vw,56px)}
+.intro-tally p{margin:0 0 6px;font-size:12px;color:#cfe3d8}
+.intro-tally strong{display:block;font-size:clamp(26px,5vw,46px);letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
+.intro-gauge{position:relative;width:clamp(130px,22vw,170px);aspect-ratio:1}
+.intro-gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+.intro-gauge circle{fill:none;stroke-width:9}
+.intro-gauge-track{stroke:rgba(255,255,255,.16)}
+.intro-gauge-arc{stroke:#9fd6bd;stroke-linecap:round}
+.intro-gauge-label{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:0}
+.intro-gauge-label strong{margin-bottom:4px}
+.intro-gauge-label strong{font-size:clamp(34px,6vw,48px);letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums}
+.intro-gauge-label span{font-size:10px;letter-spacing:1.5px;line-height:1.3;text-transform:uppercase;color:#cfe3d8}
+.intro-status{margin:0;min-height:20px;font-size:14px;font-weight:650;color:#fff;max-width:420px}
+.intro-skip{position:absolute;top:18px;right:18px;min-height:38px;padding:7px 14px;background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;font-size:12px}
+.intro-skip:hover{background:rgba(255,255,255,.08)}
+@media(max-width:520px){.intro-tally{grid-template-columns:1fr;gap:14px}.intro-tally strong{font-size:30px}.intro-gauge-label span{font-size:9px;letter-spacing:1.2px}}
+
+/* ---------- Cards settle in (REVEAL LIST: keep in sync with static/motion.js) ---------- */
+.js-motion :is(main > .intro, .stats > article, .tip-ticker, .intel-head, main .panel, .pipeline, .block-head){
+  transition:opacity var(--settle-ms) var(--ease-out),transform var(--settle-ms) var(--ease-out);
+  transition-delay:calc(var(--i, 0) * 60ms);
+}
+.js-motion :is(main > .intro, .stats > article, .tip-ticker, .intel-head, main .panel, .pipeline, .block-head):not(.in){opacity:0;transform:translateY(12px)}
+.js-motion .settled{transition-delay:0ms}
+
+/* ---------- Bars grow from their baseline ---------- */
+@keyframes growX{from{transform:scaleX(.02)}to{transform:scaleX(1)}}
+@keyframes growY{from{transform:scaleY(.02)}to{transform:scaleY(1)}}
+.js-motion .in :is(.component-bar,.flow-bar,.chart-row .bar,.metric-bar,.feature-track > div,.balance-bar > span,.savings-progress > div,.budget-progress > div,.corr-bar){
+  transform-origin:left center;
+  animation:growX var(--grow-ms) var(--ease-out) both;
+  animation-delay:calc(var(--i, 0) * 60ms + 120ms);
+}
+.js-motion .in .corr-bar.neg{transform-origin:right center}
+.js-motion .in .trend-chart rect{transform-box:fill-box;transform-origin:center bottom;animation:growY var(--grow-ms) var(--ease-out) both;animation-delay:120ms}
+.js-motion .in .trend-chart rect.bar-negative{transform-origin:center top}
+/* After the first reveal, redraws caused by an edit use the faster 400 ms. */
+.js-motion .settled :is(.component-bar,.flow-bar,.chart-row .bar,.metric-bar,.feature-track > div,.balance-bar > span,.savings-progress > div,.budget-progress > div,.corr-bar,.trend-chart rect){animation-duration:var(--edit-ms);animation-delay:0ms}
+
+/* ---------- Reduced motion: final state at once, nothing moves ---------- */
+@media (prefers-reduced-motion: reduce){
+  .intro-screen{display:none!important}
+  .intro-on body{overflow:auto}
+  .js-motion :is(main > .intro, .stats > article, .tip-ticker, .intel-head, main .panel, .pipeline, .block-head){opacity:1!important;transform:none!important;transition:none!important}
+  .js-motion * {animation:none!important}
+  .ticker-move{animation:none!important}
+}
+
+/* ---------- Intro, part 2: the Balance beam logo ----------
+   Numbers fade out 200 ms ease-in; mark drops 16 px (300 ms ease-out, at 200 ms);
+   beam tips −8° → 5° → −2.5° → 1° → 0° over 900 ms (from 350 ms); name rises 300 ms (at 850 ms). */
+.intro-tally-group{display:flex;flex-direction:column;align-items:center;gap:clamp(20px,4vh,36px)}
+.intro-screen.logo .intro-tally-group{opacity:0;transition:opacity 200ms var(--ease-in)}
+.intro-logo{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;pointer-events:none}
+.intro-logo > span{opacity:0}
+.intro-logo-mark{font-size:clamp(52px,9vw,76px);line-height:1;color:#9fd6bd}
+.intro-logo-beam{display:block;width:clamp(130px,20vw,180px);height:4px;border-radius:4px;background:#9fd6bd;transform-origin:50% 50%}
+.intro-logo-word{font-size:clamp(36px,6vw,52px);font-weight:750;letter-spacing:-1.5px;line-height:1}
+.intro-logo-sub{font-size:10px;font-weight:700;letter-spacing:3px;color:#cfe3d8}
+.intro-screen.logo .intro-logo-mark{animation:logoDrop 300ms var(--ease-out) 200ms forwards}
+.intro-screen.logo .intro-logo-beam{animation:logoFade 200ms var(--ease-out) 350ms forwards,logoTip 900ms 350ms forwards}
+.intro-screen.logo .intro-logo-word{animation:logoRise 300ms var(--ease-out) 850ms forwards}
+.intro-screen.logo .intro-logo-sub{animation:logoFade 300ms var(--ease-out) 1000ms forwards}
+@keyframes logoDrop{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+@keyframes logoFade{to{opacity:1}}
+@keyframes logoRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes logoTip{0%{transform:rotate(-8deg)}30%{transform:rotate(5deg)}55%{transform:rotate(-2.5deg)}78%{transform:rotate(1deg)}100%{transform:rotate(0deg)}}
+
+/* Month-over-month: note when the compared months are not back to back */
+.compare-note{grid-column:1/-1;margin:0;font-size:13px}
